@@ -38,12 +38,14 @@ const elements = {
   dimeFcdFee: document.querySelector('#dimeFcdFee'),
   dimeUsdFeesTotal: document.querySelector('#dimeUsdFeesTotal'),
   dimeThb: document.querySelector('#dimeThbResult'),
-  thbDifference: document.querySelector('#thbDifference'),
-  percentageDifference: document.querySelector('#percentageDifference'),
-  differenceMessage: document.querySelector('#differenceMessage'),
-  dimeThbDifference: document.querySelector('#dimeThbDifference'),
-  dimePercentageDifference: document.querySelector('#dimePercentageDifference'),
-  dimeDifferenceMessage: document.querySelector('#dimeDifferenceMessage'),
+  summaryBestReturn: document.querySelector('#summaryBestReturn'),
+  summaryMessage: document.querySelector('#allRoutesSummaryMessage'),
+  summaryDirectDiff: document.querySelector('#summaryDirectDiff'),
+  summaryDirectPercent: document.querySelector('#summaryDirectPercent'),
+  summaryAtmDiff: document.querySelector('#summaryAtmDiff'),
+  summaryAtmPercent: document.querySelector('#summaryAtmPercent'),
+  summaryDimeDiff: document.querySelector('#summaryDimeDiff'),
+  summaryDimePercent: document.querySelector('#summaryDimePercent'),
   bestSuggestionTitle: document.querySelector('#bestSuggestionTitle'),
   bestSuggestionMessage: document.querySelector('#bestSuggestionMessage'),
   bestSuggestionNote: document.querySelector('#bestSuggestionNote'),
@@ -63,9 +65,10 @@ const elements = {
 };
 
 function formatNumber(value, maximumFractionDigits = 2) {
+  const digits = Math.max(maximumFractionDigits, 2);
   return new Intl.NumberFormat('en-US', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits
   }).format(value);
 }
 
@@ -178,41 +181,35 @@ function render() {
     elements.bestSuggestionThb.textContent = formatNumber(bestRoute.value);
   }
 
-  const differenceSign = result.thbDifference > 0 ? '+' : result.thbDifference < 0 ? '−' : '';
-  const percentageSign = result.percentageDifference > 0 ? '+' : result.percentageDifference < 0 ? '−' : '';
-  elements.thbDifference.textContent = `${differenceSign}${formatNumber(Math.abs(result.thbDifference))}`;
-  elements.percentageDifference.textContent = `${percentageSign}${formatNumber(Math.abs(result.percentageDifference), 2)}%`;
-  elements.thbDifference.classList.toggle('positive', result.thbDifference > 0);
-  elements.thbDifference.classList.toggle('negative', result.thbDifference < 0);
-  elements.percentageDifference.classList.toggle('positive', result.percentageDifference > 0);
-  elements.percentageDifference.classList.toggle('negative', result.percentageDifference < 0);
-  elements.differenceMessage.textContent = result.thbDifference > 0
-    ? 'MEGA BANK ATM USD CASH WITHDRAWAL route returns more THB.'
-    : result.thbDifference < 0
-      ? 'The direct route returns more THB.'
-      : 'Both routes return the same THB.';
-
-  if (dimeRate > 0) {
-    const dimeDifferenceSign = result.dimeThbDifference > 0 ? '+' : result.dimeThbDifference < 0 ? '−' : '';
-    const dimePercentageSign = result.dimePercentageDifference > 0 ? '+' : result.dimePercentageDifference < 0 ? '−' : '';
-    elements.dimeThbDifference.textContent = `${dimeDifferenceSign}${formatNumber(Math.abs(result.dimeThbDifference))}`;
-    elements.dimePercentageDifference.textContent = `${dimePercentageSign}${formatNumber(Math.abs(result.dimePercentageDifference), 2)}%`;
-    elements.dimeThbDifference.classList.toggle('positive', result.dimeThbDifference > 0);
-    elements.dimeThbDifference.classList.toggle('negative', result.dimeThbDifference < 0);
-    elements.dimePercentageDifference.classList.toggle('positive', result.dimePercentageDifference > 0);
-    elements.dimePercentageDifference.classList.toggle('negative', result.dimePercentageDifference < 0);
-    elements.dimeDifferenceMessage.textContent = result.dimeThbDifference > 0
-      ? 'The Dime! route returns more THB than option 2.'
-      : result.dimeThbDifference < 0
-        ? 'Option 2 returns more THB than the Dime! route.'
-        : 'Options 2 and 3 return the same THB.';
-  } else {
-    elements.dimeThbDifference.textContent = '—';
-    elements.dimePercentageDifference.textContent = '—';
-    elements.dimeThbDifference.classList.remove('positive', 'negative');
-    elements.dimePercentageDifference.classList.remove('positive', 'negative');
-    elements.dimeDifferenceMessage.textContent = 'Enter the Dime! USD rate to compare options 2 and 3.';
-  }
+  const summaryRoutes = [
+    { diff: elements.summaryDirectDiff, percent: elements.summaryDirectPercent, value: result.directThb },
+    { diff: elements.summaryAtmDiff, percent: elements.summaryAtmPercent, value: result.twoStepThb },
+    { diff: elements.summaryDimeDiff, percent: elements.summaryDimePercent, value: dimeRate > 0 ? result.dimeThb : null }
+  ];
+  const availableSummaryRoutes = summaryRoutes.filter((route) => route.value !== null);
+  const summaryBest = availableSummaryRoutes.length ? Math.max(...availableSummaryRoutes.map((route) => route.value)) : 0;
+  elements.summaryBestReturn.textContent = amount > 0 ? formatNumber(summaryBest) : '—';
+  elements.summaryMessage.textContent = amount > 0
+    ? `Differences are measured against the highest available THB return (${formatNumber(summaryBest)} THB).`
+    : 'Enter an amount to compare all three choices.';
+  summaryRoutes.forEach((route) => {
+    if (amount <= 0 || route.value === null) {
+      route.diff.textContent = '—';
+      route.percent.textContent = route.value === null ? 'Enter Dime! rate' : '—';
+      route.diff.classList.remove('positive', 'negative');
+      route.percent.classList.remove('positive', 'negative');
+      return;
+    }
+    const difference = route.value - summaryBest;
+    const percentage = summaryBest > 0 ? (difference / summaryBest) * 100 : 0;
+    const sign = difference > 0 ? '+' : difference < 0 ? '−' : '';
+    route.diff.textContent = `${sign}${formatNumber(Math.abs(difference))}`;
+    route.percent.textContent = `${sign}${formatNumber(Math.abs(percentage), 2)}%`;
+    route.diff.classList.toggle('positive', difference > 0);
+    route.diff.classList.toggle('negative', difference < 0);
+    route.percent.classList.toggle('positive', difference > 0);
+    route.percent.classList.toggle('negative', difference < 0);
+  });
 
   elements.directFormula.textContent = `${formatNumber(amount)} TWD × ${state.rates.twdBuying.toFixed(3)} = ${formatNumber(result.directThb)} THB`;
   elements.twoStepFormula.textContent = `(${formatNumber(result.usdReceived, 0)} USD × ${state.rates.usdBuying.toFixed(2)}) − (${formatNumber(result.withdrawalFee, 0)} TWD × ${state.rates.twdBuying.toFixed(3)}) = ${formatNumber(result.twoStepThb)} THB`;

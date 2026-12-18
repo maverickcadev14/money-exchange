@@ -79,64 +79,28 @@
 
         <section class="results-panel" aria-labelledby="results-heading" aria-live="polite">
           <div class="panel-heading"><div><p class="section-label">ROUTE COMPARISON</p><h2 id="results-heading">Your calculated results</h2></div></div>
-          <div class="route-grid">
-            <article class="route-card route-direct">
-              <div class="route-topline"><span class="route-number">01</span><span class="route-tag">DIRECT</span></div>
-              <p class="route-path">🇹🇼 TWD <span>→</span> 🇹🇭 THB</p>
-              <p class="route-description">Exchange TWD cash directly at SuperRich.</p>
-              <div class="primary-result"><span>THB received</span><strong id="directThbResult">—</strong><small>THB</small></div>
-              <p class="calculation-line" id="directFormula">—</p>
-            </article>
-            <article class="route-card route-two-step">
-              <div class="route-topline"><span class="route-number">02</span><span class="route-tag">Mega Bank ATM USD Cash Withdrawal</span></div>
-              <p class="route-path">🇹🇼 TWD <span>→</span> 🇺🇸 USD <span>→</span> 🇹🇭 THB</p>
-              <p class="route-description">Buy USD at Mega Bank, withdraw cash, then sell USD 100 notes at SuperRich.</p>
-              <div class="step-results">
-                <div class="step-result"><span><b>1</b> USD received · rounded down to 100</span><p><strong id="usdReceived">—</strong> <small>USD</small></p></div>
-                <div class="step-result fee-result"><span><b>2</b> USD cash withdrawal fee</span><p><strong id="withdrawalFee">—</strong> <small>TWD</small></p></div>
-                <div class="step-result final-result"><span><b>3</b> Net THB after withdrawal fee</span><p><strong id="twoStepThbResult">—</strong> <small>THB</small></p></div>
-              </div>
-              <p class="calculation-line" id="twoStepFormula">—</p>
-            </article>
-            <article class="route-card route-dime">
-              <div class="route-topline"><span class="route-number">03</span><span class="route-tag">DIME!</span></div>
-              <p class="route-path">🇹🇼 TWD <span>→</span> 🇺🇸 USD <span>→</span> 🇹🇭 THB</p>
-              <p class="route-description">Buy USD at Mega Bank, transfer to Dime!, then convert using your entered Dime! FCD USD rate.</p>
-              <div class="step-results dime-step-results">
-                <div class="step-result"><span><b>1</b> USD transferred · rounded to 100</span><p><strong id="dimeUsdReceived">—</strong> <small>USD</small></p></div>
-                <div class="step-result fee-result"><span><b>2</b> Mega Bank transfer fee</span><p><strong id="megaTransferFee">—</strong> <small>USD</small></p></div>
-                <div class="step-result fee-result"><span><b>3</b> Dime! transaction fee <small id="dimeTransactionFormula">—</small></span><p><strong id="dimeTransactionFee">—</strong> <small>USD</small></p></div>
-                <div class="step-result fee-result"><span><b>4</b> Dime! FCD receiving fee</span><p><strong id="dimeFcdFee">—</strong> <small>THB</small></p></div>
-                <div class="fee-total"><span>Total USD fees</span><strong><span id="dimeUsdFeesTotal">—</span> USD</strong></div>
-                <div class="step-result final-result"><span><b>5</b> Net THB after all fees</span><p><strong id="dimeThbResult">—</strong> <small>THB</small></p></div>
-              </div>
-              <p class="calculation-line" id="dimeFormula">—</p>
-            </article>
-          </div>
-          <article class="best-suggestion-card" aria-labelledby="bestSuggestionTitle">
-            <div class="best-suggestion-icon" aria-hidden="true">
-              <img src="assets/money-icon.svg" alt="" />
+          <article class="comparison-card" aria-labelledby="bestSuggestionTitle">
+            <div class="comparison-intro">
+              <div class="comparison-icon" aria-hidden="true"><img src="assets/money-icon.svg" alt="" /></div>
+              <div><span class="best-suggestion-label">COMPARE ALL 3 CHOICES</span><h3 id="bestSuggestionTitle">Enter a TWD amount</h3><p id="bestSuggestionMessage">We’ll compare the available routes and suggest the one that returns the most THB.</p><small id="bestSuggestionNote">Enter a Dime! rate to include option 3.</small></div>
+              <div class="comparison-highlight"><span>BEST RETURN</span><strong id="bestSuggestionThb">—</strong><small>THB</small><b id="bestSuggestionDifference">Waiting for amount</b></div>
             </div>
-            <div class="best-suggestion-copy">
-              <span class="best-suggestion-label">BEST SUGGESTION</span>
-              <h3 id="bestSuggestionTitle">Enter a TWD amount</h3>
-              <p id="bestSuggestionMessage">We’ll compare the available routes and suggest the one that returns the most THB.</p>
-              <small id="bestSuggestionNote">Enter a Dime! rate to include option 3.</small>
+            <div class="comparison-table" role="table" aria-label="Three exchange choices">
+              <div class="comparison-header" role="row"><span>CHOICE</span><span>ROUTE &amp; FEES</span><span>YOU RECEIVE</span></div>
+              <div class="comparison-row choice-direct" role="row"><div><b>01</b><strong>Direct exchange</strong><small>SuperRich TWD → THB</small></div><div><span>Simple cash exchange</span><small id="directFormula">—</small></div><div><strong id="directThbResult">—</strong><small>THB</small></div></div>
+              <div class="comparison-row choice-atm" role="row"><div><b>02</b><strong>ATM cash withdrawal</strong><small>Mega Bank USD → SuperRich</small></div><div><span><strong id="usdReceived">—</strong> USD · <em id="withdrawalFee">—</em> TWD fee</span><small id="twoStepFormula">—</small></div><div><strong id="twoStepThbResult">—</strong><small>THB</small></div></div>
+              <div class="comparison-row choice-dime" role="row"><div><b>03</b><strong>Dime! transfer</strong><small>Mega Bank USD → Dime!</small></div><div><span><strong id="dimeUsdReceived">—</strong> USD · <em id="dimeUsdFeesTotal">—</em> USD fees</span><small id="dimeTransactionFormula">Dime! rate required</small><small class="fee-breakdown">Transfer <i id="megaTransferFee">—</i> · Dime! <i id="dimeTransactionFee">—</i> · FCD <i id="dimeFcdFee">—</i> THB</small></div><div><strong id="dimeThbResult">—</strong><small>THB</small></div></div>
             </div>
-            <div class="best-suggestion-result">
-              <span>ESTIMATED RETURN</span>
-              <p><strong id="bestSuggestionThb">—</strong><small>THB</small></p>
-              <div id="bestSuggestionDifference" class="best-suggestion-advantage">Waiting for amount</div>
+            <p class="comparison-footnote" id="dimeFormula">Enter a Dime! rate to calculate the final THB.</p>
+          </article>
+          <article class="all-routes-summary" aria-labelledby="allRoutesSummaryTitle">
+            <div class="summary-heading"><div><span class="difference-label">ALL-ROUTE SUMMARY</span><h3 id="allRoutesSummaryTitle">How much does each option differ?</h3><p id="allRoutesSummaryMessage">Enter an amount to compare all three choices.</p></div><div class="summary-baseline"><span>BEST RETURN</span><strong id="summaryBestReturn">—</strong><small>THB</small></div></div>
+            <div class="summary-list">
+              <div class="summary-row"><span><b>01</b> Direct exchange</span><strong id="summaryDirectDiff">—</strong><small id="summaryDirectPercent">—</small></div>
+              <div class="summary-row"><span><b>02</b> ATM cash withdrawal</span><strong id="summaryAtmDiff">—</strong><small id="summaryAtmPercent">—</small></div>
+              <div class="summary-row"><span><b>03</b> Dime! transfer</span><strong id="summaryDimeDiff">—</strong><small id="summaryDimePercent">—</small></div>
             </div>
           </article>
-          <div class="difference-summary">
-            <div><span class="difference-label">MEGA BANK ATM USD CASH WITHDRAWAL ROUTE DIFFERENCE</span><p id="differenceMessage">—</p></div>
-            <div class="difference-values"><p><strong id="thbDifference">—</strong><small>THB</small></p><span class="difference-divider"></span><p><strong id="percentageDifference">—</strong><small>vs direct</small></p></div>
-          </div>
-          <div class="difference-summary dime-difference-summary">
-            <div><span class="difference-label">DIME! ROUTE DIFFERENCE</span><p id="dimeDifferenceMessage">—</p></div>
-            <div class="difference-values"><p><strong id="dimeThbDifference">—</strong><small>THB</small></p><span class="difference-divider"></span><p><strong id="dimePercentageDifference">—</strong><small>vs option 2</small></p></div>
-          </div>
           <p class="disclaimer"><span>i</span> SuperRich route: 100 TWD for every started 900 USD block, converted with the SuperRich TWD buying rate.</p>
           <p class="disclaimer dime-disclaimer"><span>i</span> Dime! route: 9.46 USD Mega Bank fee, plus 9 USD below 4,000 USD or 16 USD from 4,000 USD, plus another 15 USD, then a 500 THB FCD receiving fee.</p>
         </section>
